@@ -1,1 +1,25 @@
-/* no extra styles for this site */
+:root {
+  --num-size: 4rem;
+}
+
+[data-receive=double] {
+  background-color: var(--match);
+  border-radius: var(--default-radius);
+  display: flex;
+  height: 6rem;
+  justify-content: center;
+  padding: var(--default-padding);
+}
+
+.button-wrapper {
+  border-radius: var(--default-radius);
+  display: flex;
+  justify-content: center;
+  padding: var(--default-padding);
+}
+
+svg {
+  height: var(--num-size);
+  stroke: var(--accent);
+  width: var(--num-size);
+}

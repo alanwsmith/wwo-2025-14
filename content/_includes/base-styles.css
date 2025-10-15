@@ -1358,10 +1358,10 @@ video {
 
 .code-block {
   background-color: var(--match-faded);
+  border: var(--heading-border-faded);
   border-radius: var(--large-radius);
-  margin: var(--large-margin);
+  margin: var(--xlarge-margin);
   padding: var(--xlarge-padding);
-
 }
 
 .project-wrapper {
