@@ -1,25 +1,21 @@
 [! extends "_wrappers/wrapper.html" !]
 
 [! block main !]
-<div class="project-wrapper">
 [! include "_includes/main.html" !]
-</div>
 
-<details class="default-flow">
-<summary>Details</summary>
-  <h3>Description</h3>
-  [! include "_includes/description.html" !]
+<h3>Description</h3>
+[! include "_includes/description.html" !]
 
-  <h3>The HTML</h3>
-  <pre class="code-block"><code>[@- highlight_file("_includes/main.html")|safe -@]</code></pre>
 
-  <h3>The CSS</h3>
-  <pre class="code-block"><code>[@- highlight_file("_includes/styles.css")|safe -@]</code></pre>
+<h3>The HTML</h3>
+<pre class="code-block"><code>[@- highlight_file("_includes/main.html")|safe -@]</code></pre>
 
-  <h3>The JavaScript</h3>
-  <pre class="code-block"><code>[@- highlight_file("_includes/script.js")|safe -@]</code></pre>
+<h3>The CSS</h3>
+<pre class="code-block"><code>[@- highlight_file("_includes/styles.css")|safe -@]</code></pre>
 
-</details>
+<h3>The JavaScript</h3>
+<pre class="code-block"><code>[@- highlight_file("_includes/script.js")|safe -@]</code></pre>
+
 
 [! endblock !]
 

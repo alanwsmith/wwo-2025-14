@@ -28,6 +28,7 @@ class BittyJs extends HTMLElement {
     this.dataset.uuid = getUUID();
     this.receivers = [];
     this.setIds();
+    this.url = new URL(window.location.href);
     await this.makeConnection();
     if (this.conn) {
       this.conn.api = this;
@@ -88,28 +89,34 @@ class BittyJs extends HTMLElement {
     }
   }
 
-  async fetchHTML(url, subs = []) {
-    let response = await fetch(url);
-    try {
-      if (!response.ok) {
-        throw new Error(`${response.status} [${response.statusText}] - ${url}`);
-      } else {
-        let content = await response.text();
-        subs.forEach((sub) => {
-          content = content.replaceAll(sub[0], sub[1]);
-        });
-        const el = document.createElement("template");
-        el.innerHTML = content;
-        return el.content.cloneNode(true);
-      }
-    } catch (error) {
-      console.error(`fetchHTML Error [${url}] - ${error}`);
-      return undefined;
-    }
+  async fetchHTML(url, subs = [], options = {}) {
+    const el = document.createElement("template");
+    el.innerHTML = await this.fetchTxt(url, subs, options);
+    return el.content.cloneNode(true);
   }
 
-  async fetchJSON(url, subs = []) {
-    let response = await fetch(url);
+  async fetchJSON(url, subs = [], options = {}) {
+    let content = await this.fetchTxt(url, subs, options);
+    return JSON.parse(content);
+  }
+
+  async fetchLines(url, subs = [], options = {}) {
+    const content = await this.fetchTxt(url, subs, options);
+    return content.split("\n").map((line) => line.trim());
+  }
+
+  async fetchSVG(url, subs = [], options = {}) {
+    const el = document.createElement("template");
+    el.innerHTML = await this.fetchTxt(url, subs, options);
+    return el.content.cloneNode(true);
+  }
+
+  async fetchTemplate(url, subs = [], options = {}) {
+    return await this.fetchTxt(url, subs, options);
+  }
+
+  async fetchTxt(url, subs = [], options = {}) {
+    let response = await fetch(url, options);
     try {
       if (!response.ok) {
         throw new Error(`${response.status} [${response.statusText}] - ${url}`);
@@ -118,7 +125,7 @@ class BittyJs extends HTMLElement {
         subs.forEach((sub) => {
           content = content.replaceAll(sub[0], sub[1]);
         });
-        return JSON.parse(content);
+        return content;
       }
     } catch (error) {
       console.error(`fetchJson Error [${url}] - ${error}`);
@@ -126,26 +133,7 @@ class BittyJs extends HTMLElement {
     }
   }
 
-  async fetchSVG(url, subs = []) {
-    let response = await fetch(url);
-    try {
-      if (!response.ok) {
-        throw new Error(`${response.status} [${response.statusText}] - ${url}`);
-      } else {
-        let content = await response.text();
-        subs.forEach((sub) => {
-          content = content.replaceAll(sub[0], sub[1]);
-        });
-        const el = document.createElement("svg");
-        el.innerHTML = content;
-        return el;
-      }
-    } catch (error) {
-      console.error(`fetchHTML Error [${url}] - ${error}`);
-      return undefined;
-    }
-  }
-
+  // TODO: See about adding async/await here
   forward(event, signal) {
     if (!event || !event.target || !event.target.dataset) {
       event = {
@@ -181,25 +169,12 @@ class BittyJs extends HTMLElement {
     }
   }
 
-  async loadCSS(url, subs = []) {
-    let response = await fetch(url);
-    try {
-      if (!response.ok) {
-        throw new Error(`${response.status} [${response.statusText}] - ${url}`);
-      } else {
-        let content = await response.text();
-        subs.forEach((sub) => {
-          content = content.replaceAll(sub[0], sub[1]);
-        });
-        const sheet = new CSSStyleSheet();
-        sheet.replaceSync(content);
-        document.adoptedStyleSheets.push(sheet);
-        return sheet;
-      }
-    } catch (error) {
-      console.error(`fetchHTML Error [${url}] - ${error}`);
-      return undefined;
-    }
+  async loadCSS(url, subs = [], options = {}) {
+    const content = await this.fetchTxt(url, subs, options);
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(content);
+    document.adoptedStyleSheets.push(sheet);
+    return sheet;
   }
 
   loadReceivers() {
